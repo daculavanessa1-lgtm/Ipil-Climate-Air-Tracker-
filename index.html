@@ -3,226 +3,356 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ipil Climate & Air Tracker</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <title>Ipil &amp; Zamboanga Sibugay Climate &amp; Air Tracker</title>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --danger-bg: #450a0a;
-      --danger-border: #ef4444;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --danger-border: #fecaca;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 1rem;
+      padding: 16px;
     }
-    .container { max-width: 1100px; margin: 0 auto; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
     header {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.25rem;
-      margin-bottom: 1rem;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    header h1 { font-size: 1.4rem; color: var(--accent); margin-bottom: 0.35rem; }
-    header p { font-size: 0.92rem; color: var(--muted); }
-    .question-box {
-      margin-top: 0.75rem;
-      padding: 0.65rem 0.85rem;
-      background: rgba(56, 189, 248, 0.1);
-      border-left: 3px solid var(--accent);
-      border-radius: 6px;
-      font-size: 0.92rem;
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      background: #ccfbf1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .question {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Controls Bar */
     .controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1rem;
-      margin-bottom: 1rem;
+      padding: 16px 20px;
+      margin-bottom: 16px;
     }
-    .control-group { display: flex; flex-direction: column; gap: 0.3rem; }
-    label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    select {
-      background: var(--bg);
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
       color: var(--text);
+    }
+
+    select {
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 0.6rem 0.75rem;
       font-size: 0.95rem;
+      background-color: #fff;
+      color: var(--text);
       cursor: pointer;
     }
-    #error-banner {
+
+    select:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Status & Error Banner */
+    .error-banner {
       display: none;
       background: var(--danger-bg);
+      color: var(--danger-text);
       border: 1px solid var(--danger-border);
-      color: #fecaca;
-      padding: 0.85rem 1rem;
+      padding: 14px 16px;
       border-radius: 10px;
-      margin-bottom: 1rem;
-      font-size: 0.92rem;
+      margin-bottom: 16px;
+      font-weight: 500;
     }
-    .kpis {
+
+    .loading-text {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 600;
+      align-self: end;
+      padding-bottom: 10px;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 0.75rem;
-      margin-bottom: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .kpi {
+
+    .stat-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.85rem;
+      border-radius: 12px;
+      padding: 16px;
     }
-    .kpi span { display: block; font-size: 0.78rem; color: var(--muted); }
-    .kpi strong { font-size: 1.25rem; color: var(--text); }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    /* Charts Grid */
     .charts-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 1rem;
+      gap: 16px;
     }
-    @media (min-width: 820px) {
-      .charts-grid { grid-template-columns: 1fr 1fr; }
-      .chart-card.full { grid-column: 1 / -1; }
+
+    @media (min-width: 850px) {
+      .charts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .chart-card.full-width {
+        grid-column: span 2;
+      }
     }
+
     .chart-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1rem;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    .chart-card h2 { font-size: 1rem; margin-bottom: 0.25rem; }
-    .chart-card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.75rem; }
-    .canvas-wrap { position: relative; height: 290px; width: 100%; }
+
+    .chart-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
     footer {
-      margin-top: 1.25rem;
       text-align: center;
       font-size: 0.8rem;
       color: var(--muted);
+      margin-top: 24px;
+      padding-bottom: 12px;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Ipil Climate & Air Tracker</h1>
-      <p>Built for residents, commuters, and outdoor workers in Ipil.</p>
-      <div class="question-box">
-        <strong>Core Question:</strong> How do hourly temperature, rainfall, and wind speed affect PM2.5 and US AQI levels across the week?
-      </div>
+      <span class="badge">Zamboanga Sibugay · Two-API Live Dashboard</span>
+      <h1>Ipil Climate &amp; Air Tracker</h1>
+      <p class="question">
+        <strong>Research Question:</strong> How do daily temperature and humidity levels across Zamboanga Sibugay affect local air quality this week?
+      </p>
     </header>
 
+    <!-- Interactive Selectors (All 16 Municipalities of Zamboanga Sibugay) -->
     <section class="controls" aria-label="Dashboard Filters">
       <div class="control-group">
-        <label for="citySelect">Select Location</label>
+        <label for="citySelect">Select Municipality (Zamboanga Sibugay)</label>
         <select id="citySelect">
-          <option value="7.78,122.59" selected>Ipil, Zamboanga Sibugay (7.78°N, 122.59°E)</option>
-          <option value="8.23,124.24">Caparan Ipil, Zamboanga Sibugay (8.23°N, 124.24°E)</option>
-          <option value="7.19,125.45">Don Address Ipil, Zamboanga Sibugay (7.19°N, 125.45°E)</option>
+          <option value="7.78,122.59" selected>Ipil (Capital)</option>
+          <option value="7.52,122.93">Alicia</option>
+          <option value="7.73,123.06">Buug</option>
+          <option value="7.77,122.99">Diplahan</option>
+          <option value="7.67,122.94">Imelda</option>
+          <option value="7.80,122.76">Kabasalan</option>
+          <option value="7.44,122.83">Mabuhay</option>
+          <option value="7.63,123.03">Malangas</option>
+          <option value="7.78,122.70">Naga</option>
+          <option value="7.31,122.85">Olutanga</option>
+          <option value="7.58,122.85">Payao</option>
+          <option value="7.67,122.50">Roseller Lim</option>
+          <option value="7.72,122.86">Siay</option>
+          <option value="7.43,122.78">Talusan</option>
+          <option value="7.87,122.56">Titay</option>
+          <option value="7.51,122.37">Tungawan</option>
         </select>
       </div>
+
       <div class="control-group">
-        <label for="hoursSelect">Forecast Window</label>
-        <select id="hoursSelect">
-          <option value="48" selected>Next 48 Hours (2 Days)</option>
-          <option value="120">Next 120 Hours (5 Days)</option>
-          <option value="168">Next 168 Hours (7 Days)</option>
+        <label for="rangeSelect">Forecast Time Window</label>
+        <select id="rangeSelect">
+          <option value="24">Next 24 Hours</option>
+          <option value="72">Next 3 Days (72 Hours)</option>
+          <option value="168" selected>Full Week (7 Days / 168 Hours)</option>
         </select>
+      </div>
+
+      <div id="statusIndicator" class="loading-text">Loading live API data...</div>
+    </section>
+
+    <!-- Single Clear Error Banner -->
+    <div id="errorBanner" class="error-banner" role="alert"></div>
+
+    <!-- Quick Metrics -->
+    <section class="summary-grid" aria-label="Key Averages">
+      <div class="stat-card">
+        <div class="stat-label">Avg Temperature</div>
+        <div class="stat-value" id="avgTemp">-- °C</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Humidity</div>
+        <div class="stat-value" id="avgHumidity">-- %</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg PM2.5</div>
+        <div class="stat-value" id="avgPm25">-- µg/m³</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Peak US AQI</div>
+        <div class="stat-value" id="peakAqi">--</div>
       </div>
     </section>
 
-    <div id="error-banner" role="alert"></div>
+    <!-- Three Charts Using Data From Both APIs -->
+    <section class="charts-grid">
+      <!-- Chart 1: API 1 (Weather Forecast) -->
+      <div class="chart-card">
+        <div class="chart-subtitle">API 1 · Open-Meteo Weather Forecast</div>
+        <div class="canvas-wrapper">
+          <canvas id="weatherChart"></canvas>
+        </div>
+      </div>
 
-    <section class="kpis">
-      <div class="kpi"><span>Avg Temperature</span><strong id="Temp">-- °C</strong></div>
-      <div class="kpi"><span>Total Rainfall</span><strong id="Rain">-- mm</strong></div>
-      <div class="kpi"><span>Avg PM2.5</span><strong id="Pm">-- µg/m³</strong></div>
-      <div class="kpi"><span>Peak US AQI</span><strong id="Aqi">--</strong></div>
+      <!-- Chart 2: API 2 (Air Quality) -->
+      <div class="chart-card">
+        <div class="chart-subtitle">API 2 · Open-Meteo Air Quality</div>
+        <div class="canvas-wrapper">
+          <canvas id="airQualityChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 3: Combined API 1 + API 2 -->
+      <div class="chart-card full-width">
+        <div class="chart-subtitle">Combined View · API 1 Temperature vs. API 2 US Air Quality Index (AQI)</div>
+        <div class="canvas-wrapper">
+          <canvas id="combinedChart"></canvas>
+        </div>
+      </div>
     </section>
-
-    <main class="charts-grid">
-      <article class="chart-card full">
-        <h2>Chart 1: Hourly Temperature (°C) vs. Fine Particulate Matter PM2.5 (µg/m³)</h2>
-        <p>Compares heat buildup (Open-Meteo Forecast) with fine particulate concentration (Open-Meteo Air Quality).</p>
-        <div class="canvas-wrap"><canvas id="chartTempPm"></canvas></div>
-      </article>
-
-      <article class="chart-card">
-        <h2>Chart 2: Rainfall (mm) vs. US Air Quality Index (AQI)</h2>
-        <p>Checks whether rain showers wash out airborne pollutants and lower US AQI.</p>
-        <div class="canvas-wrap"><canvas id="chartRainAqi"></canvas></div>
-      </article>
-
-      <article class="chart-card">
-        <h2>Chart 3: Wind Speed (km/h) vs. PM2.5 Dispersion (µg/m³)</h2>
-        <p>Scatter plot testing if stronger surface winds disperse PM2.5 particles.</p>
-        <div class="canvas-wrap"><canvas id="chartWindPm"></canvas></div>
-      </article>
-    </main>
 
     <footer>
-      Data sources: Open-Meteo Forecast API &amp; Open-Meteo Air Quality API (Keyless, Asia/Manila timezone)
+      Data sources: Open-Meteo Weather Forecast API &amp; Open-Meteo Air Quality API · Covers all 16 municipalities of Zamboanga Sibugay
     </footer>
   </div>
 
   <script>
-    let tempPmChart = null;
-    let rainAqiChart = null;
-    let windPmChart = null;
+    let weatherChartInstance = null;
+    let airQualityChartInstance = null;
+    let combinedChartInstance = null;
 
     const citySelect = document.getElementById("citySelect");
-    const hoursSelect = document.getElementById("hoursSelect");
-    const errorBanner = document.getElementById("error-banner");
+    const rangeSelect = document.getElementById("rangeSelect");
+    const errorBanner = document.getElementById("errorBanner");
+    const statusIndicator = document.getElementById("statusIndicator");
 
-    function showError(message) {
-      errorBanner.textContent = message;
-      errorBanner.style.display = "block";
-    }
-
-    function clearError() {
-      errorBanner.textContent = "";
-      errorBanner.style.display = "none";
-    }
-
-    function formatLabel(isoString) {
-      const d = new Date(isoString);
-      return d.toLocaleString("en-PH", {
+    function formatTimestamp(isoString) {
+      const date = new Date(isoString);
+      return date.toLocaleString("en-PH", {
         month: "short",
         day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
+        hour: "numeric",
+        hour12: true
       });
     }
 
-    async function loadDashboard() {
-      clearError();
-      const [lat, lon] = citySelect.value.split(",");
-      const hours = Number(hoursSelect.value);
-      const cityName = citySelect.options[citySelect.selectedIndex].text.split(" (")[0];
+    function calculateAverage(arr) {
+      const valid = arr.filter((v) => v !== null && v !== undefined && !isNaN(v));
+      if (!valid.length) return 0;
+      const sum = valid.reduce((acc, val) => acc + val, 0);
+      return (sum / valid.length).toFixed(1);
+    }
 
-      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation,wind_speed_10m&timezone=Asia/Manila`;
-      const airUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5,us_aqi&timezone=Asia/Manila`;
+    async function loadDashboard() {
+      const [lat, lon] = citySelect.value.split(",");
+      const cityName = citySelect.options[citySelect.selectedIndex].text.replace(" (Capital)", "");
+      const hoursLimit = parseInt(rangeSelect.value, 10);
+
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m&timezone=auto`;
+      const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm10,pm2_5,us_aqi&timezone=auto`;
+
+      errorBanner.style.display = "none";
+      errorBanner.textContent = "";
+      statusIndicator.textContent = `Fetching data for ${cityName}, Zamboanga Sibugay...`;
 
       try {
         const [weatherRes, airRes] = await Promise.all([
           fetch(weatherUrl),
-          fetch(airUrl)
+          fetch(airQualityUrl)
         ]);
 
         if (!weatherRes.ok || !airRes.ok) {
-          throw new Error(`API request failed (Weather: ${weatherRes.status}, Air Quality: ${airRes.status}).`);
+          throw new Error(
+            `API request failed (Weather status: ${weatherRes.status}, Air Quality status: ${airRes.status}). Please try again.`
+          );
         }
 
         const [weatherData, airData] = await Promise.all([
@@ -230,194 +360,208 @@
           airRes.json()
         ]);
 
-        const times = weatherData.hourly.time.slice(0, hours).map(formatLabel);
-        const temps = weatherData.hourly.temperature_2m.slice(0, hours);
-        const rain = weatherData.hourly.precipitation.slice(0, hours);
-        const wind = weatherData.hourly.wind_speed_10m.slice(0, hours);
-        const pm25 = airData.hourly.pm2_5.slice(0, hours);
-        const aqi = airData.hourly.us_aqi.slice(0, hours);
+        const rawTimes = weatherData.hourly.time.slice(0, hoursLimit);
+        const labels = rawTimes.map(formatTimestamp);
+        const temps = weatherData.hourly.temperature_2m.slice(0, hoursLimit);
+        const humidity = weatherData.hourly.relative_humidity_2m.slice(0, hoursLimit);
 
-        // Update KPI cards
-        const avgTemp = (temps.reduce((a, b) => a + (b ?? 0), 0) / temps.length).toFixed(1);
-        const sumRain = rain.reduce((a, b) => a + (b ?? 0), 0).toFixed(1);
-        const avgPm = (pm25.reduce((a, b) => a + (b ?? 0), 0) / pm25.length).toFixed(1);
-        const maxAqi = Math.max(...aqi.map(v => v ?? 0));
+        const pm25 = airData.hourly.pm2_5.slice(0, hoursLimit);
+        const pm10 = airData.hourly.pm10.slice(0, hoursLimit);
+        const usAqi = airData.hourly.us_aqi.slice(0, hoursLimit);
 
-        document.getElementById("kpiTemp").textContent = `${avgTemp} °C`;
-        document.getElementById("kpiRain").textContent = `${sumRain} mm`;
-        document.getElementById("kpiPm").textContent = `${avgPm} µg/m³`;
-        document.getElementById("kpiAqi").textContent = `${maxAqi} AQI`;
+        document.getElementById("avgTemp").textContent = `${calculateAverage(temps)} °C`;
+        document.getElementById("avgHumidity").textContent = `${calculateAverage(humidity)} %`;
+        document.getElementById("avgPm25").textContent = `${calculateAverage(pm25)} µg/m³`;
+        const validAqi = usAqi.filter((v) => v !== null && !isNaN(v));
+        document.getElementById("peakAqi").textContent = validAqi.length ? Math.max(...validAqi) : "--";
 
-        // Destroy existing charts before redrawing
-        if (tempPmChart) tempPmChart.destroy();
-        if (rainAqiChart) rainAqiChart.destroy();
-        if (windPmChart) windPmChart.destroy();
+        if (weatherChartInstance) weatherChartInstance.destroy();
+        if (airQualityChartInstance) airQualityChartInstance.destroy();
+        if (combinedChartInstance) combinedChartInstance.destroy();
 
-        const commonOptions = {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: "#f8fafc" } }
-          }
-        };
-
-        // Chart 1: Dual-Axis Line Chart (Temperature & PM2.5)
-        tempPmChart = new Chart(document.getElementById("chartTempPm"), {
+        // CHART 1: Temperature & Humidity (API 1)
+        const ctx1 = document.getElementById("weatherChart").getContext("2d");
+        weatherChartInstance = new Chart(ctx1, {
           type: "line",
           data: {
-            labels: times,
+            labels: labels,
             datasets: [
               {
                 label: "Temperature (°C)",
                 data: temps,
-                borderColor: "#f97316",
-                backgroundColor: "rgba(249, 115, 22, 0.15)",
+                borderColor: "#ea580c",
+                backgroundColor: "rgba(234, 88, 12, 0.15)",
                 yAxisID: "yTemp",
                 tension: 0.3,
-                pointRadius: 2
+                pointRadius: 1.5
               },
               {
-                label: "PM2.5 (µg/m³)",
-                data: pm25,
-                borderColor: "#38bdf8",
-                backgroundColor: "rgba(56, 189, 248, 0.15)",
-                yAxisID: "yPm",
-                tension: 0.3,
-                pointRadius: 2
-              }
-            ]
-          },
-          options: {
-            ...commonOptions,
-            plugins: {
-              ...commonOptions.plugins,
-              title: { display: true, text: `${cityName}: Temperature vs. PM2.5`, color: "#f8fafc" }
-            },
-            scales: {
-              x: {
-                title: { display: true, text: "Date & Time (Asia/Manila)", color: "#94a3b8" },
-                ticks: { color: "#94a3b8", maxTicksLimit: 10 },
-                grid: { color: "rgba(148, 163, 184, 0.1)" }
-              },
-              yTemp: {
-                type: "linear",
-                position: "left",
-                title: { display: true, text: "Temperature (°C)", color: "#f97316" },
-                ticks: { color: "#f97316" },
-                grid: { color: "rgba(148, 163, 184, 0.1)" }
-              },
-              yPm: {
-                type: "linear",
-                position: "right",
-                title: { display: true, text: "PM2.5 (µg/m³)", color: "#38bdf8" },
-                ticks: { color: "#38bdf8" },
-                grid: { drawOnChartArea: false }
-              }
-            }
-          }
-        });
-
-        // Chart 2: Combo Bar + Line Chart (Precipitation & US AQI)
-        rainAqiChart = new Chart(document.getElementById("chartRainAqi"), {
-          data: {
-            labels: times,
-            datasets: [
-              {
-                type: "bar",
-                label: "Precipitation (mm)",
-                data: rain,
-                backgroundColor: "rgba(59, 130, 246, 0.65)",
-                borderColor: "#3b82f6",
-                yAxisID: "yRain"
-              },
-              {
-                type: "line",
-                label: "US AQI (Index)",
-                data: aqi,
-                borderColor: "#22c55e",
-                backgroundColor: "#22c55e",
-                yAxisID: "yAqi",
+                label: "Relative Humidity (%)",
+                data: humidity,
+                borderColor: "#0284c7",
+                backgroundColor: "rgba(2, 132, 199, 0.15)",
+                yAxisID: "yHumidity",
                 tension: 0.3,
                 pointRadius: 1.5
               }
             ]
           },
           options: {
-            ...commonOptions,
+            responsive: true,
+            maintainAspectRatio: false,
             plugins: {
-              ...commonOptions.plugins,
-              title: { display: true, text: `${cityName}: Rainfall vs. US AQI`, color: "#f8fafc" }
+              title: {
+                display: true,
+                text: `Hourly Temperature & Humidity — ${cityName}`
+              },
+              legend: { display: true }
             },
             scales: {
               x: {
-                title: { display: true, text: "Date & Time (Asia/Manila)", color: "#94a3b8" },
-                ticks: { color: "#94a3b8", maxTicksLimit: 8 },
-                grid: { color: "rgba(148, 163, 184, 0.1)" }
+                title: { display: true, text: "Date & Time (Local)" },
+                ticks: { maxTicksLimit: 8 }
               },
-              yRain: {
+              yTemp: {
                 type: "linear",
                 position: "left",
-                beginAtZero: true,
-                title: { display: true, text: "Precipitation (mm)", color: "#60a5fa" },
-                ticks: { color: "#60a5fa" },
-                grid: { color: "rgba(148, 163, 184, 0.1)" }
+                title: { display: true, text: "Temperature (°C)" }
               },
-              yAqi: {
+              yHumidity: {
                 type: "linear",
                 position: "right",
-                beginAtZero: true,
-                title: { display: true, text: "US AQI (Index)", color: "#22c55e" },
-                ticks: { color: "#22c55e" },
-                grid: { drawOnChartArea: false }
+                min: 0,
+                max: 100,
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: "Humidity (%)" }
               }
             }
           }
         });
 
-        // Chart 3: Scatter Plot (Wind Speed vs. PM2.5)
-        const scatterPoints = wind.map((w, idx) => ({ x: w, y: pm25[idx] }));
-        windPmChart = new Chart(document.getElementById("chartWindPm"), {
-          type: "scatter",
+        // CHART 2: PM2.5 & PM10 Particulate Matter (API 2)
+        const ctx2 = document.getElementById("airQualityChart").getContext("2d");
+        airQualityChartInstance = new Chart(ctx2, {
+          type: "line",
           data: {
+            labels: labels,
             datasets: [
               {
-                label: "Hourly Wind vs. PM2.5 Observation",
-                data: scatterPoints,
-                backgroundColor: "rgba(168, 85, 247, 0.75)",
-                borderColor: "#c084fc",
-                pointRadius: 4
+                label: "PM2.5 (µg/m³)",
+                data: pm25,
+                borderColor: "#0f766e",
+                backgroundColor: "rgba(15, 118, 110, 0.15)",
+                tension: 0.3,
+                pointRadius: 1.5
+              },
+              {
+                label: "PM10 (µg/m³)",
+                data: pm10,
+                borderColor: "#7c3aed",
+                backgroundColor: "rgba(124, 58, 237, 0.15)",
+                tension: 0.3,
+                pointRadius: 1.5
               }
             ]
           },
           options: {
-            ...commonOptions,
+            responsive: true,
+            maintainAspectRatio: false,
             plugins: {
-              ...commonOptions.plugins,
-              title: { display: true, text: `${cityName}: Wind Speed vs. PM2.5`, color: "#f8fafc" }
+              title: {
+                display: true,
+                text: `Particulate Matter (PM2.5 & PM10) — ${cityName}`
+              },
+              legend: { display: true }
             },
             scales: {
               x: {
-                title: { display: true, text: "Wind Speed at 10m (km/h)", color: "#94a3b8" },
-                ticks: { color: "#94a3b8" },
-                grid: { color: "rgba(148, 163, 184, 0.1)" }
+                title: { display: true, text: "Date & Time (Local)" },
+                ticks: { maxTicksLimit: 8 }
               },
               y: {
                 beginAtZero: true,
-                title: { display: true, text: "PM2.5 Concentration (µg/m³)", color: "#94a3b8" },
-                ticks: { color: "#94a3b8" },
-                grid: { color: "rgba(148, 163, 184, 0.1)" }
+                title: { display: true, text: "Concentration (µg/m³)" }
               }
             }
           }
         });
+
+        // CHART 3: Combined Temperature (API 1) vs US AQI (API 2)
+        const ctx3 = document.getElementById("combinedChart").getContext("2d");
+        combinedChartInstance = new Chart(ctx3, {
+          type: "line",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "US Air Quality Index (AQI)",
+                data: usAqi,
+                borderColor: "#be123c",
+                backgroundColor: "rgba(190, 18, 60, 0.15)",
+                yAxisID: "yAqi",
+                tension: 0.3,
+                pointRadius: 2
+              },
+              {
+                label: "Temperature (°C)",
+                data: temps,
+                borderColor: "#d97706",
+                backgroundColor: "rgba(217, 119, 6, 0.1)",
+                borderDash: [5, 5],
+                yAxisID: "yTempCombined",
+                tension: 0.3,
+                pointRadius: 1.5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              title: {
+                display: true,
+                text: `Heat vs. Air Quality Comparison (US AQI & °C) — ${cityName}`
+              },
+              legend: { display: true }
+            },
+            scales: {
+              x: {
+                title: { display: true, text: "Date & Time (Local)" },
+                ticks: { maxTicksLimit: 10 }
+              },
+              yAqi: {
+                type: "linear",
+                position: "left",
+                beginAtZero: true,
+                title: { display: true, text: "US AQI (Index Value)" }
+              },
+              yTempCombined: {
+                type: "linear",
+                position: "right",
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: "Temperature (°C)" }
+              }
+            }
+          }
+        });
+
+        statusIndicator.textContent = `Updated for ${cityName}, Zamboanga Sibugay`;
       } catch (err) {
-        showError(`Unable to load climate and air quality data: ${err.message} Please check your internet connection and try again.`);
+        statusIndicator.textContent = "Error loading data";
+        errorBanner.textContent = `Unable to load dashboard data: ${err.message}`;
+        errorBanner.style.display = "block";
       }
     }
 
     citySelect.addEventListener("change", loadDashboard);
-    hoursSelect.addEventListener("change", loadDashboard);
+    rangeSelect.addEventListener("change", loadDashboard);
+
     loadDashboard();
   </script>
 </body>
-</html>
+  </html>
+    
+  
+    
+                                
+            
