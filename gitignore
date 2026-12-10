@@ -1,0 +1,20 @@
+# Environment variables & secrets (never commit API keys)
+.env
+.env.*
+*.local
+
+# Vercel deployment & build artifacts
+.vercel
+dist/
+build/
+
+# Dependencies (if using npm/node)
+node_modules/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
