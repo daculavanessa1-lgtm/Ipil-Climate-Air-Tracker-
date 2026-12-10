@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ipil Climate &amp; Air Tracker — Zamboanga Sibugay 3D</title>
+  <style>
+    :root {
+      --bg-deep: #07131f;
+      --bg-mid: #0e2438;
+      --accent-cyan: #2dd4bf;
+      --accent-sky: #38bdf8;
+      --accent-amber: #fbbf24;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --glass: rgba(15, 36, 56, 0.72);
+      --glass-border: rgba(148, 163, 184, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(45, 212, 191, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.18), transparent 50%),
+        linear-gradient(160deg, var(--bg-deep), var(--bg-mid));
+      padding: 24px 16px 48px;
+      overflow-x: hidden;
+    }
+
+    .scene {
+      max-width: 1080px;
+      margin: 0 auto;
+      perspective: 1200px;
+    }
+
+    .header-3d {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      transform: translateZ(18px);
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 12px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.28), rgba(45, 212, 191, 0.18));
+      color: var(--text-main);
+      font-weight: 600;
+      padding: 10px 16px;
+      box-shadow: 0 6px 0 rgba(4, 15, 26, 0.8), 0 10px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(4, 15, 26, 0.8);
+    }
+
+    button.secondary {
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-muted);
+    }
+
+    .grid-3d {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card-3d {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 20px;
+      transform-style: preserve-3d;
+      transform: rotateX(4deg) rotateY(-4deg);
+      box-shadow:
+        0 18px 34px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-3d:hover {
+      transform: rotateX(0deg) rotateY(0deg) translateY(-6px);
+      box-shadow:
+        0 26px 46px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .card-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transform: translateZ(16px);
+    }
+
+    .card-value {
+      font-size: 1.95rem;
+      font-weight: 700;
+      margin: 8px 0 6px;
+      transform: translateZ(26px);
+      color: var(--accent-sky);
+    }
+
+    .card-value.place {
+      font-size: 1.35rem;
+      color: var(--text-main);
+    }
+
+    .card-value.air {
+      color: var(--accent-cyan);
+    }
+
+    .card-value.warn {
+      color: var(--accent-amber);
+    }
+
+    .card-note {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      transform: translateZ(12px);
+    }
+
+    .panel-3d {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow:
+        0 18px 36px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .panel-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(7, 19, 31, 0.85);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+    }
+
+    .log-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .log-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(7, 19, 31, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.88rem;
+    }
+
+    .log-meta {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(45, 212, 191, 0.15);
+      color: var(--accent-cyan);
+    }
+
+    .pill.moderate {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--accent-amber);
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <header class="header-3d">
+      <div>
+        <span class="badge">Ipil • Zamboanga Sibugay • Philippines</span>
+        <h1>Ipil Climate &amp; Air Tracker</h1>
+        <p class="subtitle" id="lastUpdated">Location: Ipil, Zamboanga Sibugay • Sample baseline data</p>
+      </div>
+      <div class="controls-bar">
+        <button type="button" id="toggleTiltBtn">Toggle 3D Tilt</button>
+        <button type="button" class="secondary" id="resetSampleBtn">Reset Sample Data</button>
+      </div>
+    </header>
+
+    <section class="grid-3d" id="metricsGrid">
+      <article class="card-3d">
+        <div class="card-label">Location</div>
+        <div class="card-value place" id="locationVal">Ipil, Zamboanga Sibugay</div>
+        <div class="card-note" id="coordsVal">7.7847° N, 122.5875° E • Sibuguey Bay</div>
+      </article>
+
+      <article class="card-3d">
+        <div class="card-label">Temperature</div>
+        <div class="card-value" id="tempVal">30.4°C</div>
+        <div class="card-note" id="conditionVal">Partly Cloudy • Sample</div>
+      </article>
+
+      <article class="card-3d">
+        <div class="card-label">Humidity</div>
+        <div class="card-value" id="humidityVal">78%</div>
+        <div class="card-note">Relative moisture level</div>
+      </article>
+
+      <article class="card-3d">
+        <div class="card-label">Air Quality (AQI)</div>
+        <div class="card-value air" id="aqiVal">38</div>
+        <div class="card-note" id="aqiStatusVal">Good • Clean local airflow</div>
+      </article>
+
+      <article class="card-3d">
+        <div class="card-label">PM2.5 Concentration</div>
+        <div class="card-value air" id="pm25Val">9.2 µg/m³</div>
+        <div class="card-note">24h reference estimate</div>
+      </article>
+    </section>
+
+    <section class="panel-3d">
+      <h2 class="panel-title">Log Reading — Ipil, Zamboanga Sibugay</h2>
+      <form id="readingForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="locationInput">Location in Zamboanga Sibugay</label>
+            <select id="locationInput">
+              <option value="Ipil, Zamboanga Sibugay">Ipil, Zamboanga Sibugay</option>
+              <option value="Poblacion, Ipil, Zamboanga Sibugay">Poblacion, Ipil, Zamboanga Sibugay</option>
+              <option value="Sibuguey Bay Coast, Ipil, Zamboanga Sibugay">Sibuguey Bay Coast, Ipil, Zamboanga Sibugay</option>
+              <option value="Sanito, Ipil, Zamboanga Sibugay">Sanito, Ipil, Zamboanga Sibugay</option>
+              <option value="Taway, Ipil, Zamboanga Sibugay">Taway, Ipil, Zamboanga Sibugay</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tempInput">Temperature (°C)</label>
+            <input type="number" step="0.1" id="tempInput" value="30.5" required />
+          </div>
+          <div class="field">
+            <label for="humidityInput">Humidity (%)</label>
+            <input type="number" step="1" min="0" max="100" id="humidityInput" value="76" required />
+          </div>
+          <div class="field">
+            <label for="aqiInput">Air Quality Index</label>
+            <input type="number" step="1" min="0" max="500" id="aqiInput" value="35" required />
+          </div>
+          <div class="field">
+            <label for="pm25Input">PM2.5 (µg/m³)</label>
+            <input type="number" step="0.1" min="0" id="pm25Input" value="8.5" required />
+          </div>
+          <div class="field">
+            <label for="conditionInput">Sky / Condition</label>
+            <select id="conditionInput">
+              <option value="Partly Cloudy">Partly Cloudy</option>
+              <option value="Sunny & Warm">Sunny &amp; Warm</option>
+              <option value="Light Rain">Light Rain</option>
+              <option value="Breezy">Breezy</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">Save Reading</button>
+      </form>
+    </section>
+
+    <section class="panel-3d">
+      <h2 class="panel-title">Recent Readings History</h2>
+      <div class="log-list" id="logList"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ipil_sibugay_climate_air_3d_v2";
+    const defaultLogs = [
+      {
+        id: "sample-1",
+        location: "Ipil, Zamboanga Sibugay",
+        coords: "7.7847° N, 122.5875° E",
+        temp: 30.4,
+        humidity: 78,
+        aqi: 38,
+        pm25: 9.2,
+        condition: "Partly Cloudy",
+        timestamp: "Sample Baseline"
+      }
+    ];
+
+    let tiltEnabled = true;
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...defaultLogs];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...defaultLogs];
+      } catch {
+        return [...defaultLogs];
+      }
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function getAqiLabel(aqi) {
+      if (aqi <= 50) return { label: "Good • Clean local airflow", cls: "" };
+      if (aqi <= 100) return { label: "Moderate • Acceptable air quality", cls: "moderate" };
+      return { label: "Elevated • Sensitive groups take care", cls: "moderate" };
+    }
+
+    function render() {
+      const logs = loadLogs();
+      const latest = logs[0];
+      const aqiInfo = getAqiLabel(latest.aqi);
+
+      document.getElementById("locationVal").textContent = latest.location;
+      document.getElementById("coordsVal").textContent = `${latest.coords} • Sibuguey Bay`;
+      document.getElementById("tempVal").textContent = `${Number(latest.temp).toFixed(1)}°C`;
+      document.getElementById("conditionVal").textContent = `${latest.condition} • ${latest.timestamp}`;
+      document.getElementById("humidityVal").textContent = `${latest.humidity}%`;
+
+      const aqiEl = document.getElementById("aqiVal");
+      aqiEl.textContent = latest.aqi;
+      aqiEl.className = latest.aqi > 50 ? "card-value warn" : "card-value air";
+
+      document.getElementById("aqiStatusVal").textContent = aqiInfo.label;
+
+      const pmEl = document.getElementById("pm25Val");
+      pmEl.textContent = `${Number(latest.pm25).toFixed(1)} µg/m³`;
+      pmEl.className = latest.pm25 > 15 ? "card-value warn" : "card-value air";
+
+      document.getElementById("lastUpdated").textContent =
+        `Location: ${latest.location} • ${latest.timestamp}`;
+
+      const listEl = document.getElementById("logList");
+      listEl.innerHTML = logs.map((entry) => {
+        const status = getAqiLabel(entry.aqi);
+        return `
+          <div class="log-item">
+            <div>
+              <strong>${entry.location}</strong> — ${Number(entry.temp).toFixed(1)}°C • ${entry.humidity}% RH • ${entry.condition}
+              <div class="log-meta">${entry.timestamp} • PM2.5: ${Number(entry.pm25).toFixed(1)} µg/m³</div>
+            </div>
+            <span class="pill ${status.cls}">AQI ${entry.aqi}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("readingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const logs = loadLogs();
+      const newEntry = {
+        id: String(Date.now()),
+        location: document.getElementById("locationInput").value,
+        coords: "7.7847° N, 122.5875° E",
+        temp: parseFloat(document.getElementById("tempInput").value),
+        humidity: parseInt(document.getElementById("humidityInput").value, 10),
+        aqi: parseInt(document.getElementById("aqiInput").value, 10),
+        pm25: parseFloat(document.getElementById("pm25Input").value),
+        condition: document.getElementById("conditionInput").value,
+        timestamp: new Date().toLocaleString()
+      };
+      logs.unshift(newEntry);
+      saveLogs(logs.slice(0, 20));
+      render();
+    });
+
+    document.getElementById("resetSampleBtn").addEventListener("click", () => {
+      saveLogs([...defaultLogs]);
+      render();
+    });
+
+    document.getElementById("toggleTiltBtn").addEventListener("click", () => {
+      tiltEnabled = !tiltEnabled;
+      document.querySelectorAll(".card-3d").forEach((card) => {
+        card.style.transform = tiltEnabled ? "" : "none";
+      });
+    });
+
+    render();
+  </script>
+</body>
+        </html>
